@@ -1,10 +1,12 @@
 # OpenPTS 0.2.6 on Fedora 17
 
-## Tested environment
-PC: Thinkpad T60p (2007-93J)
-OS: Fedora 17 (i686)
-Kernel: 3.6.2-4.fc17.i686
-TrouSerS: trousers-0.3.9-1.fc17.i686
+## Environment of this guide
+
+    PC: Thinkpad T60p (2007-93J)
+    OS: Fedora 17 (i686)
+    Kernel: 3.6.2-4.fc17.i686
+    TrouSerS: trousers-0.3.9-1.fc17.i686
+    OpenSSL: openssl-1.0.0j-2.fc17.i686
 
 ## Setup
 
@@ -15,6 +17,8 @@ Install Fedora 17
     # yum install kernel-modules-extra
     # yum install tpm-tools
     # yum install openpts
+
+note) rebuild TrouSerS from  SRPM if you had 0x2004 error from any TPM related commands.
 
 ### Configuration files
 
@@ -49,10 +53,29 @@ Now you setup the TSS successfully.
 ### Take TPM ownership
 
     # tpm_takeownership -y -z
+    # tpm_getpubek -z
+
+### Setup OpenPTS Collector
+
+Initialize PTS collector
+
+    # ptsc -i
+    Sign key  location: SYSTEM
+    Generate uuid: 24084826-218d-11e2-a39b-0015582d7724 
+    Generate UUID (for RM): 2427488e-218d-11e2-a39b-0015582d7724 
+    level 0 Reference Manifest  : /var/lib/openpts//2427488e-218d-11e2-a39b-0015582d7724/rm0.xml
+    
+    ptsc has successfully initialized!
 
 
-### Setup 
 
+
+
+
+### Setup OpenPTS Verifier
+
+
+***
 
 ## Files
 
@@ -70,6 +93,7 @@ Now you setup the TSS successfully.
     # CONFIG_IMA is not set
     <snip>
 
+***
 ## Errors
 ### Can not access IML
 
@@ -78,7 +102,7 @@ Now you setup the TSS successfully.
 
 => Disable SELinux
 
-### Can not take TPM ownweship
+### Can not take the TPM ownweship
 
     # tpm_takeownership -y -z
     Tspi_TPM_TakeOwnership failed: 0x00002004 - layer=tcs, code=0004 (4), Internal software error
@@ -86,10 +110,54 @@ Now you setup the TSS successfully.
     # cat /sys/class/misc/tpm0/device/owned
     0
 
-## Misc.
-### Build trousers
+Just rebuild the trousers from SRPM and replace with distro version. 
 
+### Selftest of PTS collector was failed
+
+    # ptsc -t
+        0 [QUOTE] verification of quote signature has failed.
+        1 [SELFTEST] The self test failed
+    selftest - fail
+
+/var/log/massages
+
+    Oct 29 14:58:05 t60p ptsc[12795]: iml.c:369 IML validation by FSM has failed.
+    Oct 29 14:58:05 t60p ptsc[12795]: tss.c:2317 RSA_verify failed, error:0407006A:rsa    routines:RSA_padding_check_PKCS1_type_1:block type is not 01
+    Oct 29 14:58:05 t60p ptsc[12795]: tss.c:2318    rsa routines
+    Oct 29 14:58:05 t60p ptsc[12795]: tss.c:2319    RSA_padding_check_PKCS1_type_1
+    Oct 29 14:58:05 t60p ptsc[12795]: tss.c:2320    block type is not 01
+    Oct 29 14:58:05 t60p ptsc[12795]: ir.c:2875 ---------------------------------------------------------------------------
+    Oct 29 14:58:05 t60p ptsc[12795]: ir.c:2876 BAD QUOTE DATA!!!  BAD QUOTE DATA!!!  BAD QUOTE DATA!!!  BAD QUOTE DATA!!!
+    Oct 29 14:58:05 t60p ptsc[12795]: ir.c:2877 ---------------------------------------------------------------------------
+    Oct 29 14:58:05 t60p ptsc[12795]: ptsc.c:917 selftest - fail
+
+Please use TPM_Quot in stead of TPM_Quot2.
+Modify /etc/ptsc.conf.
+
+    tpm.quote.type=quote
+
+
+
+
+***
+## Misc.
+### Build trousers with debug flag
+
+    # yum install rpm-build libtool openssl-devel
     $ yumdownloader --source trousers
+    $ rpm -ivh trousers-0.3.9-1.fc17.src.rpm
+    $ cd ~/rpmbuild/SPECS
+
+Modify trousers.spec file 
+
+    %configure --with-gui=openssl --enable-debug
+
+    $ rpmbuild -ba trousers.spec
+    # rpm -ivh --force ../RPMS/i386/trousers-0.3.9-1.fc17.i386.rpm
+
+To suppress the verbose messages.
+
+    $ export TSS_DEBUG_OFF=1
 
 
 

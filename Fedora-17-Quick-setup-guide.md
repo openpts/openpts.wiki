@@ -87,7 +87,7 @@ Setup SSH
     $ ssh-keygen -t rsa
     $ ssh-copy-id foo@localhost
 
-Setup PTS verifier
+Setup PTS verifier (on the same host)
 
     $ openpts -i localhost
     $ openpts  -D
@@ -98,6 +98,7 @@ Setup PTS verifier
     $ openpts -v localhost
     integrity: valid
 
+OK. Now you can attest your host/:-)
 
 ***
 

@@ -33,6 +33,9 @@ Edit /etc/tcsd.conf file to access the BIOS eventlog.
 
     firmware_log_file = /sys/kernel/security/tpm0/binary_bios_measurements
     firmware_pcrs = 0,1,2,3,4,5,6,7
+    tpm.quote.type=quote
+
+Note) So far, OpenSSL1.0.0j can not validate the TPM_quote2 signature. please use TPM_quote.
 
 ###  Setup TSS
 

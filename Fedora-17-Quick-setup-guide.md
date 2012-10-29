@@ -69,13 +69,34 @@ Initialize PTS collector
     level 0 Reference Manifest  : /var/lib/openpts//2427488e-218d-11e2-a39b-0015582d7724/rm0.xml
     
     ptsc has successfully initialized!
+    
+    # ptsc -t
+    selftest - OK
 
 
-
-
-
+OK, your PTS collector is ready.
 
 ### Setup OpenPTS Verifier
+
+Setup SSH
+
+    # service sshd start
+    # usermod -a -G ptsc foo
+    #  chgrp ptsc -R /var/lib/openpts
+
+    $ ssh-keygen -t rsa
+    $ ssh-copy-id foo@localhost
+
+Setup PTS verifier
+
+    $ openpts -i localhost
+    $ openpts  -D
+      ID  UUID                                 date(UTC)          port port(ssh)  (username@)hostname
+    -----------------------------------------------------------------------------------------
+        0 24084826-218d-11e2-a39b-0015582d7724 2012-10-29-05:54:45 default@localhost:default
+    -----------------------------------------------------------------------------------------
+    $ openpts -v localhost
+    integrity: valid
 
 
 ***
@@ -139,6 +160,10 @@ Modify /etc/ptsc.conf.
 
     tpm.quote.type=quote
 
+### Failed to init verifier
+
+    $  openpts -i localhost
+    enroll was failed, rc = 58
 
 
 

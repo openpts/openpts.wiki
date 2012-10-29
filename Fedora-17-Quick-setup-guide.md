@@ -1,6 +1,6 @@
 # OpenPTS 0.2.6 on Fedora 17
 
-## Environment of this guide
+## 1. Environment of this guide
 
     PC: Thinkpad T60p (2007-93J)
     OS: Fedora 17 (i686)
@@ -8,11 +8,11 @@
     TrouSerS: trousers-0.3.9-1.fc17.i686
     OpenSSL: openssl-1.0.0j-2.fc17.i686
 
-## Setup
+## 2. Setup
 
 Install Fedora 17
 
-### Install packages
+### 2.1. Install packages
 
     # yum install kernel-modules-extra
     # yum install tpm-tools
@@ -20,7 +20,7 @@ Install Fedora 17
 
 note) rebuild TrouSerS from  SRPM if you had 0x2004 error from any TPM related commands.
 
-### Configuration files
+### 2.2. Configuration files
 
 SELinux policy is inadequate.
 Edit /etc/selinux/config file to set permissive mode.
@@ -37,7 +37,7 @@ Edit /etc/tcsd.conf file to access the BIOS eventlog.
 
 Note) So far, OpenSSL1.0.0j can not validate the TPM_quote2 signature. please use TPM_quote.
 
-###  Setup TSS
+### 2.3. Setup TSS
 
     $ sudo modprobe tpm_tis
     $ sudo service tcsd start
@@ -53,12 +53,12 @@ Note) So far, OpenSSL1.0.0j can not validate the TPM_quote2 signature. please us
 
 Now you setup the TSS successfully.
 
-### Take TPM ownership
+### 2.4.Take TPM ownership
 
     # tpm_takeownership -y -z
     # tpm_getpubek -z
 
-### Setup OpenPTS Collector
+### 2.5. Setup OpenPTS Collector
 
 Initialize PTS collector
 
@@ -76,18 +76,26 @@ Initialize PTS collector
 
 OK, your PTS collector is ready.
 
-### Setup OpenPTS Verifier
+### 2.6. Setup SSH
 
-Setup SSH
+Collector side
 
     # service sshd start
     # usermod -a -G ptsc foo
-    #  chgrp ptsc -R /var/lib/openpts
+    # chgrp ptsc -R /var/lib/openpts
+
+Verifier side
 
     $ ssh-keygen -t rsa
+    $ ssh-copy-id foo@hostname
+
+This example use collector and verifier on the same host.
+
     $ ssh-copy-id foo@localhost
 
-Setup PTS verifier (on the same host)
+### 2.7. Setup OpenPTS Verifier
+
+ (on the same host)
 
     $ openpts -i localhost
     $ openpts  -D
@@ -102,7 +110,7 @@ OK. Now you can attest your host/:-)
 
 ***
 
-## Files
+## 3. Files
 
 /sys/kernel/security/tpm0/ascii_bios_measurements
 
@@ -119,15 +127,15 @@ OK. Now you can attest your host/:-)
     <snip>
 
 ***
-## Errors
-### Can not access IML
+## 4. Errors
+### 4.1. Can not access IML
 
     Oct 29 13:05:46 t60p tcsd[2479]: Starting tcsd: [  OK  ]
     Oct 29 13:05:51 t60p TCSD TCS[2484]: TrouSerS ERROR: Error opening BIOS Eventlog file /sys/kernel/security/tpm0/binary_bios_measurements: Permission denied
 
 => Disable SELinux
 
-### Can not take the TPM ownweship
+### 4.2. Can not take the TPM ownweship
 
     # tpm_takeownership -y -z
     Tspi_TPM_TakeOwnership failed: 0x00002004 - layer=tcs, code=0004 (4), Internal software error
@@ -137,7 +145,7 @@ OK. Now you can attest your host/:-)
 
 Just rebuild the trousers from SRPM and replace with distro version. 
 
-### Selftest of PTS collector was failed
+### 4.4. Selftest of PTS collector was failed
 
     # ptsc -t
         0 [QUOTE] verification of quote signature has failed.
@@ -161,7 +169,7 @@ Modify /etc/ptsc.conf.
 
     tpm.quote.type=quote
 
-### Failed to init verifier
+### 4.5. Failed to init verifier
 
     $  openpts -i localhost
     enroll was failed, rc = 58
@@ -169,8 +177,9 @@ Modify /etc/ptsc.conf.
 
 
 ***
-## Misc.
-### Build trousers with debug flag
+## 5. Misc.
+
+### 5.1. Build trousers with debug flag
 
     # yum install rpm-build libtool openssl-devel
     $ yumdownloader --source trousers

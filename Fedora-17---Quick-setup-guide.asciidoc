@@ -12,11 +12,27 @@ $ yum install kernel-modules-extra
 $ yum install openpts
 
 /etc/tcsd.conf
+
 firmware_log_file = /sys/kernel/security/tpm0/binary_bios_measurements
 firmware_pcrs = 0,1,2,3,4,5,6,7
 
+modprobe tpm_tis
+service tcsd start
+
+
+# iml2text -i /sys/kernel/security/tpm0/binary_bios_measurements
+iml2text
+
+
+
+
+
+
+
+/sys/kernel/security/tpm0/ascii_bios_measurements
 
 /boot/config-3.6.2-4.fc17.i686
+
 ---
 <snip>
 CONFIG_TCG_TPM=m
@@ -34,11 +50,29 @@ CONFIG_TCG_INFINEON=m
 tpm_bios.ko  tpm.ko
 
 /lib/modules/3.6.3-1.fc17.i686/extra/drivers/char/tpm
+
 /lib/modules/3.6.3-1.fc17.i686/extra/drivers/char
+
 /lib/modules/3.6.3-1.fc17.i686/extra/drivers/char/tpm
+
 /lib/modules/3.6.3-1.fc17.i686/extra/drivers/char/tpm/tpm_atmel.ko
+
 /lib/modules/3.6.3-1.fc17.i686/extra/drivers/char/tpm/tpm_infineon.ko
+
 /lib/modules/3.6.3-1.fc17.i686/extra/drivers/char/tpm/tpm_nsc.ko
 /lib/modules/3.6.3-1.fc17.i686/extra/drivers/char/tpm/tpm_tis.ko
+
+
+Oct 29 13:05:46 t60p tcsd[2479]: Starting tcsd: [  OK  ]
+Oct 29 13:05:51 t60p TCSD TCS[2484]: TrouSerS ERROR: Error opening BIOS Eventlog file /sys/kernel/security/tpm0/binary_bios_measurements: Permission denied
+
+# ps aux | grep tcsd
+tss       2484  0.0  0.0  13632  1040 ?        Ss   13:05   0:00 /usr/sbin/tcsd
+
+/etc/selinux/config
+SELINUX=permissive
+
+
+
 
 

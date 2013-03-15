@@ -1,3 +1,5 @@
+CAUTION) This document is still a work in progress.
+
 # OpenPTS 0.2.6 on Ubuntu 12.04
 
 ## 1. Environment of this guide

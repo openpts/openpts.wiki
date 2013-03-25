@@ -33,7 +33,11 @@ libuuid1 uuid-dev autopoint uuid libossp-uuid16
     $ sudo groupadd -r ptsc
     $ sudo usermod -a -G ptsc yourname
 
-### 2.2. Configuration files
+### 2.2. Setup TSS
+
+OpenPTS access the BIOS eventlog through TSS. By default TSS is not configured to access the BIOS eventlog.
+
+### 2.2.1. Configuration files
 
 Edit /etc/tcsd.conf file to access the BIOS eventlog.
 
@@ -43,7 +47,29 @@ Edit /etc/tcsd.conf file to access the BIOS eventlog.
 
 Note) So far, OpenSSL1.0.X can not validate the TPM_quote2 signature. please use TPM_quote.
 
-### 2.4. Setup TSS
+
+### 2.2.2. Workaround a permission problem of BIOS IML file
+ 
+Add "/bin/chown tss /sys/kernel/security/tpm0/binary_bios_measurements" to the init script, /etc/init.d/trousers. e.g.:
+
+    --- /etc/init.d/trousers.org	2013-03-25 13:30:37.295297423 +0900
+    +++ /etc/init.d/trousers	2013-03-25 13:34:00.144303298 +0900
+    @@ -35,6 +35,11 @@
+     			exit 0
+     		fi
+     
+    +           if [ -e /sys/kernel/security/tpm0/binary_bios_measurements ]
+    +		then
+    +                        /bin/chown tss /sys/kernel/security/tpm0/binary_bios_measurements
+    +           fi
+    +
+     		start-stop-daemon --start --quiet --oknodo --pidfile /var/run/${NAME}.pid --user ${USER} --chuid ${USER} --exec ${DAEMON} -- ${DAEMON_OPTS}
+     		RETVAL="$?"
+     		log_end_msg $RETVAL
+
+### 2.2.3. Restart TSS
+
+Restart tcsd and check the access to the BIOS eventlog through TSS.
 
     $ sudo /etc/init.d/trousers restart
     $ iml2text
@@ -58,16 +84,13 @@ Note) So far, OpenSSL1.0.X can not validate the TPM_quote2 signature. please use
 
 Now you setup the TSS successfully.
 
-note) change the IML owner to tss
 
-   $  sudo chown tss /sys/kernel/security/tpm0/binary_bios_measurements
-
-### 2.4.Take TPM ownership
+### 2.3.Take TPM ownership
 
     # tpm_takeownership -y -z
     # tpm_getpubek -z
 
-### 2.5. Setup OpenPTS Collector
+### 2.4. Setup OpenPTS Collector
 
 Initialize PTS collector
 
@@ -85,7 +108,7 @@ Initialize PTS collector
 
 OK, your PTS collector is ready.
 
-### 2.6. Setup SSH
+### 2.5. Setup SSH
 
 Collector side
 
@@ -102,7 +125,7 @@ This example use collector and verifier on the same host.
 
     $ ssh-copy-id foo@localhost
 
-### 2.7. Setup OpenPTS Verifier
+### 2.6. Setup OpenPTS Verifier
 
  (on the same host)
 
@@ -123,10 +146,10 @@ OK. Now you can attest your host/:-)
 
 /sys/kernel/security/tpm0/ascii_bios_measurements
 
-/boot/config-3.6.2-4.fc17.i686
+/boot/config-3.2.0-38-generic
 
     <snip>
-    CONFIG_TCG_TPM=m
+    CONFIG_TCG_TPM=y
     CONFIG_TCG_TIS=m
     CONFIG_TCG_NSC=m
     CONFIG_TCG_ATMEL=m
@@ -137,71 +160,8 @@ OK. Now you can attest your host/:-)
 
 ***
 ## 4. Errors
-### 4.1. Can not access IML
-
-    Oct 29 13:05:46 t60p tcsd[2479]: Starting tcsd: [  OK  ]
-    Oct 29 13:05:51 t60p TCSD TCS[2484]: TrouSerS ERROR: Error opening BIOS Eventlog file /sys/kernel/security/tpm0/binary_bios_measurements: Permission denied
-
-=> Disable SELinux
-
-### 4.2. Can not take the TPM ownweship
-
-    # tpm_takeownership -y -z
-    Tspi_TPM_TakeOwnership failed: 0x00002004 - layer=tcs, code=0004 (4), Internal software error
-
-    # cat /sys/class/misc/tpm0/device/owned
-    0
-
-Just rebuild the trousers from SRPM and replace with distro version. 
-
-### 4.4. Selftest of PTS collector was failed
-
-    # ptsc -t
-        0 [QUOTE] verification of quote signature has failed.
-        1 [SELFTEST] The self test failed
-    selftest - fail
-
-/var/log/massages
-
-    Oct 29 14:58:05 t60p ptsc[12795]: iml.c:369 IML validation by FSM has failed.
-    Oct 29 14:58:05 t60p ptsc[12795]: tss.c:2317 RSA_verify failed, error:0407006A:rsa    routines:RSA_padding_check_PKCS1_type_1:block type is not 01
-    Oct 29 14:58:05 t60p ptsc[12795]: tss.c:2318    rsa routines
-    Oct 29 14:58:05 t60p ptsc[12795]: tss.c:2319    RSA_padding_check_PKCS1_type_1
-    Oct 29 14:58:05 t60p ptsc[12795]: tss.c:2320    block type is not 01
-    Oct 29 14:58:05 t60p ptsc[12795]: ir.c:2875 ---------------------------------------------------------------------------
-    Oct 29 14:58:05 t60p ptsc[12795]: ir.c:2876 BAD QUOTE DATA!!!  BAD QUOTE DATA!!!  BAD QUOTE DATA!!!  BAD QUOTE DATA!!!
-    Oct 29 14:58:05 t60p ptsc[12795]: ir.c:2877 ---------------------------------------------------------------------------
-    Oct 29 14:58:05 t60p ptsc[12795]: ptsc.c:917 selftest - fail
-
-Please use TPM_Quot in stead of TPM_Quot2.
-Modify /etc/ptsc.conf.
-
-    tpm.quote.type=quote
-
-### 4.5. Failed to init verifier
-
-    $  openpts -i localhost
-    enroll was failed, rc = 58
-
 
 
 ***
 ## 5. Misc.
 
-### 5.1. Build trousers with debug flag
-
-    # yum install rpm-build libtool openssl-devel
-    $ yumdownloader --source trousers
-    $ rpm -ivh trousers-0.3.9-1.fc17.src.rpm
-    $ cd ~/rpmbuild/SPECS
-
-Modify trousers.spec file 
-
-    %configure --with-gui=openssl --enable-debug
-
-    $ rpmbuild -ba trousers.spec
-    # rpm -ivh --force ../RPMS/i386/trousers-0.3.9-1.fc17.i386.rpm
-
-To suppress the verbose messages.
-
-    $ export TSS_DEBUG_OFF=1

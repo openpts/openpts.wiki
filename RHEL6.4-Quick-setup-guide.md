@@ -199,6 +199,7 @@ OK. Now you can attest your host/:-)
 ### 4.1. Error messages by PTS collector
 
 /var/log/massages
+
     Sep 25 23:18:42 munetoh-x1c ptsc[17700]: iml.c:369 IML validation by FSM has failed.
     Sep 25 23:18:42 munetoh-x1c ptsc[17700]: iml.c:369 IML validation by FSM has failed.
     Sep 25 23:18:42 munetoh-x1c ptsc[17700]: iml.c:369 IML validation by FSM has failed.

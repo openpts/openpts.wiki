@@ -10,11 +10,17 @@ CAUTION) This document is still a work in progress.
     TrouSerS: 0.3.7-2ubuntu1.1
     OpenSSL: 1.0.1-4ubuntu5.7
 
+    PC: Intel DQ77KB
+    OS: Ubuntu 12.04 (amd64)
+    Kernel: 3.5.0-39-generic
+    TrouSerS: 0.3.7-2ubuntu1.1
+    OpenSSL: 1.0.1-4ubuntu5.10
+
 ## 2. Setup
 
 Install Ubuntu 12.04 LTS
 
-### 2.0. Install packages
+### 2.0. Install required packages
 
     $ sudo apt-get install automake autoconf libtool cvs fakeroot
 debhelper gettext trousers libtspi-dev tpm-tools libxml2 libxml2-dev
@@ -22,7 +28,7 @@ libuuid1 uuid-dev autopoint uuid libossp-uuid16
 
 ### 2.1. Build and install openpts
 
-    $ git clone git://git.sourceforge.jp/gitroot/openpts/openpts.git
+    $ git clone https://github.com/openpts/openpts.git
     $ cd openpts/
     $ sh ./bootstrap.sh
     $ ./configure
@@ -164,4 +170,3 @@ OK. Now you can attest your host/:-)
 
 ***
 ## 5. Misc.
-

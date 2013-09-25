@@ -4,12 +4,15 @@ CAUTION) This document is still a work in progress.
 
 ## 1. Environment of this guide
 
+Env 1)
+
     PC: Thinkpad X200s (2007-93J)
     OS: Ubuntu 12.04 (amd64)
     Kernel: 3.2.0-38-generic
     TrouSerS: 0.3.7-2ubuntu1.1
     OpenSSL: 1.0.1-4ubuntu5.7
 
+Env 2)
 
     PC: Intel DQ77KB
     OS: Ubuntu 12.04 (amd64)

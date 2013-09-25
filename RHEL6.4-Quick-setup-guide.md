@@ -1,8 +1,11 @@
 # OpenPTS 0.2.6 on RHEL6.4
 
+Limitation (TODO)
+* Current validation model does not support UEFI BIOS of Thinkpad X1
+
 ## 1. Environment of this guide
 
-    PC: Thinkpad X1 (2007-93J), Enable TPM by BIOS setup
+    PC: Thinkpad X1 (3448-24J), Enable TPM by BIOS setup
     OS: RHEL6.4 (x86-64)
     Kernel: 2.6.32-358.11.1.el6.x86_64
     TrouSerS: trousers-0.3.6-2.el6.x86_64 (*)

@@ -139,6 +139,9 @@ Initialize PTS collector
     # ptsc -t
     selftest - OK
 
+Run PTS collector as service
+
+    # service ptsc start
 
 OK, your PTS collector is ready.
 

@@ -224,3 +224,58 @@ OK. Now you can attest your host/:-)
 
 ***
 ## 5. Misc.
+
+
+***
+## 6. TrustedGrub2
+
+
+
+
+### Build DPKG of TrustedGrub2
+
+    $ wget http://archive.ubuntu.com/ubuntu/pool/main/g/grub2/grub2_2.02~beta2-9.debian.tar.xz
+    $ wget http://archive.ubuntu.com/ubuntu/pool/main/g/grub2/grub2_2.02~beta2-9.dsc
+
+### Build TrustedGrub2 (TEST)
+
+    $ sudo apt-get build-dep grub2
+    $ git clone https://github.com/Sirrix-AG/TrustedGRUB2.git
+    $ ./autogen.sh
+    $ ./configure --prefix=/usr/local --enable-device-mapper
+    $ make
+
+
+#### Rebuild DPKG of Grub2 (TEST)
+
+    http://packages.ubuntu.com/trusty/grub2
+
+    $ sudo apt-get install build-essential devscripts
+    $ sudo apt-get build-dep grub2
+    $ dget -u http://archive.ubuntu.com/ubuntu/pool/main/g/grub2/grub2_2.02~beta2-9.dsc
+    $ cd grub2_2.02~beta2-9
+    $ time dpkg-buildpackage -r -uc -b
+    real	31m24.844s
+    user	24m56.629s
+    sys		5m44.834s
+
+    $ time dpkg-buildpackage -r -uc -b -j6
+    real	12m54.195s
+    user	29m42.596s
+    sys	5m26.958s
+
+
+#### Info of how to repair the grub2 if you have a trouble. 
+
+http://howtoubuntu.org/how-to-repair-restore-reinstall-grub-2-with-a-ubuntu-live-cd
+http://www.howtogeek.com/114884/how-to-repair-grub2-when-ubuntu-wont-boot/
+
+***
+## 6. tboot
+
+get SINIT module
+https://software.intel.com/en-us/articles/intel-trusted-execution-technology
+
+
+    $ sudo apt-get install tboot
+    $ sudo txt-stat

@@ -229,18 +229,42 @@ OK. Now you can attest your host/:-)
 ***
 ## 6. TrustedGrub2
 
-
-
-
 ### Build DPKG of TrustedGrub2
 
+    $ sudo apt-get install build-essential devscripts
+    $ sudo apt-get build-dep grub2
+    $ git clone https://github.com/Sirrix-AG/TrustedGRUB2.git
+    $ cd TrustedGRUB2
     $ wget http://archive.ubuntu.com/ubuntu/pool/main/g/grub2/grub2_2.02~beta2-9.debian.tar.xz
-    $ wget http://archive.ubuntu.com/ubuntu/pool/main/g/grub2/grub2_2.02~beta2-9.dsc
+    $ tar xvfJ grub2_2.02~beta2-9.debian.tar.xz
+    $ make distclean
+    $ time dpkg-buildpackage -r -uc -b -j6
+
+
+#### ERROR
+fatal error: grub/machine/tpm.h: No such file or directory
+include/grub/i386/pc/tpm.h
+
+
+#### ERROR
+cat syminfo.lst | sort | mawk -f ../../../grub-core/genmoddep.awk > moddep.lst || (rm -f moddep.lst; exit 1)
+__adddf3 in 915resolution is not defined
+__divdf3 in 915resolution is not defined
+__fixdfsi in 915resolution is not defined
+__floatsidf in 915resolution is not defined
+__muldf3 in 915resolution is not defined
+__subdf3 in 915resolution is not defined
+
+http://savannah.gnu.org/bugs/?45310
+http://blog.gmane.org/gmane.comp.boot-loaders.grub.bugs
+
 
 ### Build TrustedGrub2 (TEST)
 
+    $ sudo apt-get install build-essential devscripts
     $ sudo apt-get build-dep grub2
     $ git clone https://github.com/Sirrix-AG/TrustedGRUB2.git
+    $ cd TrustedGRUB2
     $ ./autogen.sh
     $ ./configure --prefix=/usr/local --enable-device-mapper
     $ make
